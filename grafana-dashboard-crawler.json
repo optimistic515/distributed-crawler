@@ -1,0 +1,112 @@
+{
+"uid": "distributed-async-crawler",
+"title": "Distributed Async Crawler — Monitoring",
+"schemaVersion": 36,
+"version": 1,
+"refresh": "10s",
+"timezone": "browser",
+"style": "dark",
+"time": {
+"from": "now-1h",
+"to": "now"
+},
+"templating": {
+"list": [
+{
+"type": "datasource",
+"name": "datasource",
+"label": "Prometheus",
+"query": "Prometheus",
+"current": {
+"text": "Prometheus",
+"value": "Prometheus"
+}
+}
+]
+},
+"panels": [
+{
+"id": 1,
+"gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+"type": "timeseries",
+"title": "Requests Per Second (per worker)",
+"datasource": "${datasource}",
+"options": { "legend": { "displayMode": "list" } },
+"targets": [
+{
+"expr": "sum(rate(pages_crawled_total[1m])) by (worker)",
+"legendFormat": "{{worker}}",
+"refId": "A"
+}
+]
+},
+{
+"id": 2,
+"gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+"type": "timeseries",
+"title": "Error Rate (%)",
+"datasource": "${datasource}",
+"options": { "legend": { "displayMode": "table" } },
+"targets": [
+{
+"expr": "100 * (sum(rate(crawler_errors_total[5m])) / ignoring(worker) group_left() sum(rate(pages_crawled_total[5m])))",
+"legendFormat": "Error Rate (%)",
+"refId": "A"
+}
+]
+},
+{
+"id": 3,
+"gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+"type": "timeseries",
+"title": "p95 Latency (all workers)",
+"datasource": "${datasource}",
+"options": { "legend": { "displayMode": "table" } },
+"targets": [
+{
+"expr": "histogram_quantile(0.95, sum(rate(processing_time_seconds_bucket[5m])) by (le))",
+"legendFormat": "p95",
+"refId": "A"
+}
+],
+"fieldConfig": {
+"defaults": {
+"unit": "s"
+}
+}
+},
+{
+"id": 4,
+"gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+"type": "timeseries",
+"title": "p99 Latency per Worker",
+"datasource": "${datasource}",
+"options": { "legend": { "displayMode": "list" } },
+"targets": [
+{
+"expr": "histogram_quantile(0.99, sum(rate(processing_time_seconds_bucket[5m])) by (le, worker))",
+"legendFormat": "{{worker}}",
+"refId": "A"
+}
+],
+"fieldConfig": {
+"defaults": {
+"unit": "s"
+}
+}
+}
+],
+"annotations": {
+"list": [
+{
+"builtIn": 1,
+"datasource": "-- Grafana --",
+"enable": true,
+"name": "Annotations & events",
+"type": "dashboard"
+}
+]
+},
+"description": "Dashboard for the Distributed Async Crawler. Data source: Prometheus. Panels: RPS per worker, Error Rate (%), p95 latency (all workers), p99 latency per worker.",
+"links": []
+}

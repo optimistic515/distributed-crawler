@@ -1,0 +1,4 @@
+workers,duration_sec,throughput_pages_per_sec
+1,120.0,4.166667
+3,45.0,11.111111
+5,30.0,16.666667

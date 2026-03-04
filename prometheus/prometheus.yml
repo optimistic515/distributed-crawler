@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files:
+  - "rules.yml"
+scrape_configs:
+  - job_name: 'workers'
+    static_configs:
+      - targets: ['worker:8000']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  - job_name: 'mongodb'
+    static_configs:
+      - targets: ['mongodb:27017']

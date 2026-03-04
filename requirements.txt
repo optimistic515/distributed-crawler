@@ -1,0 +1,12 @@
+aiohttp==3.8.5
+async-timeout==4.0.2
+redis==4.6.0
+pymongo==4.4.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+tenacity==8.2.2
+python-dotenv==1.0.0
+prometheus_client==0.17.0
+requests==2.31.0
+matplotlib==3.8.1
+psutil==5.9.5

@@ -1,0 +1,32 @@
+groups:
+  - name: crawler.rules
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (sum(rate(crawler_errors_total[5m])) / sum(rate(pages_crawled_total[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected ({{ $value }})"
+          description: "Error rate is > 5% for more than 5 minutes. Investigate crawler errors."
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(0.95, sum(rate(processing_time_seconds_bucket[5m])) by (le)) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency detected"
+          description: "p95 processing latency is > 2s for the last 5m. Check slow endpoints or queue backlog."
+
+      - alert: WorkerDown
+        expr: |
+          sum by (worker) (rate(pages_crawled_total[3m])) < 0.000001
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Worker down: {{ $labels.worker }}"
+          description: "Worker {{ $labels.worker }} has not reported pages crawled in the last 3 minutes."
