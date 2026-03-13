@@ -8,6 +8,11 @@ import random
 from multiprocessing import Process
 from concurrent.futures import ThreadPoolExecutor
 
+import sys
+import os as _os
+# ensure project root is on sys.path when script is executed as a file
+sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..')))
+
 from aiohttp import ClientSession
 
 from redis_queue.redis_queue import pop_url_blocking, mark_visited, push_dead_letter

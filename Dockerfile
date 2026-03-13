@@ -9,4 +9,4 @@ COPY . .
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "crawler/worker.py"]
+CMD ["python", "-m", "crawler.worker"]

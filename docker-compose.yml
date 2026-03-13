@@ -4,6 +4,14 @@ services:
     ports:
       - "6379:6379"
 
+  redis_exporter:
+    image: oliver006/redis_exporter:latest
+    command: ["--redis.addr", "redis:6379"]
+    depends_on:
+      - redis
+    ports:
+      - "9121:9121"
+
   mongodb:
     image: mongo:6.0
     ports:
@@ -11,9 +19,19 @@ services:
     volumes:
       - mongo_data:/data/db
 
+  mongodb_exporter:
+    image: bitnami/mongodb-exporter:latest
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017
+    depends_on:
+      - mongodb
+    ports:
+      - "9216:9216"
+
   producer:
     build: .
-    command: python producer/seed_producer.py
+    entrypoint: ["python"]
+    command: ["-m", "producer.seed_producer"]
     depends_on:
       - redis
     environment:
@@ -21,7 +39,8 @@ services:
 
   worker:
     build: .
-    command: python crawler/worker.py
+    entrypoint: ["python"]
+    command: ["-m", "crawler.worker"]
     depends_on:
       - redis
       - mongodb
@@ -30,6 +49,8 @@ services:
       - MONGO_HOST=mongodb
       - WORKER_PROCESSES=2
       - CONCURRENCY=10
+    ports:
+      - "8000:8000"
     deploy:
       replicas: 1
 
@@ -41,6 +62,8 @@ services:
       - "9090:9090"
     depends_on:
       - worker
+      - redis_exporter
+      - mongodb_exporter
 
   grafana:
     image: grafana/grafana:latest
